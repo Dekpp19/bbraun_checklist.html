@@ -1006,13 +1006,31 @@ const WARD_ACCOUNTS = {
 };
 /* ===================================================== */
 
-const EQUIPMENT_NORMAL = [
-  '15501','15502','15503','15504','15505','15506','15507',
-  '15508','15509','15510','15511','15512','15514','15515',
-  '15516','15517','15518','15519','15520'
-];
+function seq(prefix, from, to, skip = []) {
+  const out = [];
+  for (let i = from; i <= to; i++) {
+    if (skip.includes(i)) continue;
+    out.push(prefix + String(i).padStart(2, '0'));
+  }
+  return out;
+}
+
+const WARD_EQUIPMENT = {
+  "ward15e": seq('155', 1, 20, [13]),
+  "ward14e": seq('145', 1, 20, [13]),
+  "ward12e": seq('125', 1, 20, [13]),
+  "ward11e": seq('115', 1, 20, [13]),
+  "ward10e": seq('105', 1, 20, [13]),
+  "ward9e":  seq('95',  1, 20, [13]),
+  "ward8e":  seq('85',  1, 20, [13]),
+  "ward7e":  seq('75',  1, 20, [13])
+};
+
+let EQUIPMENT_NORMAL = [];
 const EQUIPMENT_SPECIAL = ['เครื่องแผนก','เครื่องยืมมา'];
-const EQUIPMENT_ALL = [...EQUIPMENT_NORMAL, ...EQUIPMENT_SPECIAL];
+function setWardEquipment(ward) {
+  EQUIPMENT_NORMAL = WARD_EQUIPMENT[ward] || [];
+}
 const COL_KEYS_DAY   = ['btn_day','dev_day','cable_day','watch_day'];
 const COL_KEYS_NIGHT = ['btn_night','dev_night','cable_night','watch_night'];
 const ALL_COL_KEYS   = [...COL_KEYS_DAY, ...COL_KEYS_NIGHT];
@@ -1032,6 +1050,7 @@ function doLogin() {
   const errEl = document.getElementById('login-error');
   if (WARD_ACCOUNTS[user] && WARD_ACCOUNTS[user] === pass) {
     currentWard = user;
+    setWardEquipment(user);
     sessionStorage.setItem('bbraun_ward', user);
     errEl.classList.remove('show');
     document.getElementById('login-page').style.display = 'none';
@@ -1642,6 +1661,7 @@ function initApp() {
 const savedWard = sessionStorage.getItem('bbraun_ward');
 if (savedWard && WARD_ACCOUNTS[savedWard]) {
   currentWard = savedWard;
+  setWardEquipment(savedWard);
   document.getElementById('login-page').style.display = 'none';
   document.getElementById('main-page').style.display = 'block';
   document.getElementById('action-bar').style.display = 'flex';
